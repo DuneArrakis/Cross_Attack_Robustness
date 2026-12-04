@@ -1,0 +1,3 @@
+setting,constructor_seed,n_nodes,n_edges,total_edge_ends,unpaired_edge_ends_after_initial_pairing,largest_component_nodes_before_attack
+USAir97,1591288006,332,2126,4252,570,318
+EUpower217,3295167868,217,320,640,6,187

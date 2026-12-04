@@ -61,6 +61,8 @@ The [BA500 construction curves](reproduction/diagnostics/onion/BA500_constructio
 
 The [synthetic scores](reproduction/diagnostics/onion/tables/per_graph_scores.csv) and [empirical scores](reproduction/diagnostics/onion/empirical_construction_scores.csv) supply the two construction rows of Table 2. USAir97 has five Modified Onion realizations on its one 332-node degree sequence. The other empirical construction entries each use one realization.
 
+The [Wu–Holme pairing records](reproduction/diagnostics/onion/empirical_wu_holme_pairing.csv) give the seed for each empirical realization, the number of edge ends still unpaired after the initial pairing stage, and the size of the largest component in the completed graph before any node removals. The final reshuffling step pairs the remaining edge ends and preserves the input degree sequence.
+
 The [construction seeds and graph checksums](reproduction/diagnostics/onion/ring_seeds.csv) cover Modified Onion and an archived random-order control on all 300 synthetic inputs. For each input the degree-ordered and random rings use the same starting degree sequence and seed. The [constructor](run/optimization/onion_ring.py) reserves the ring and leaf edges before pairing the remaining stubs with the degree-layer preference used in the paper.
 
 The following command builds both variants for one input, checks their graph files against the original measurements, and writes the edge lists under `work/rings/`. Choose any setting and instance listed in the seed table.
