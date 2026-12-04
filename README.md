@@ -1,14 +1,16 @@
 # Cross-attack robustness of degree-preserving network designs
 
-The study evaluates the original network and seven optimized designs under seven node-removal protocols. The [BA500 robustness matrix](results/R_mean.csv) contains the 56 cell means in Fig. 4(a), including FINDER. Each cell averages 50 independent input networks. HDA and DomiRank give seven-attack design means of 0.280439 and 0.290205 on BA500.
+The study evaluates each original network and seven rewired designs under seven node-removal protocols. The [BA500 robustness matrix](results/R_mean.csv) gives the 56 means plotted in Fig. 4(a). Each cell averages 50 independent input networks.
 
 For individual network scores, attack-rank changes, optimization times, BA500 candidate swaps and the electronic statistical tables, see the [detailed experimental data](results/detailed_data/README.md).
 
 ## Reproduce the paper
 
-From the repository root, use Linux x86-64 Docker. The image uses Python 3.7.12 and the [pinned CPU dependencies](environment/requirements-cpu.txt), compiles the FINDER extensions, and includes the trained checkpoint and data. The root-level requirements file records the historical GPU environment. Mount a directory to keep the generated results.
+To rebuild the figures and tables on Linux x86-64, clone the repository and build the Docker image. The image uses Python 3.7.12, installs the [CPU dependencies](environment/requirements-cpu.txt) and compiles FINDER. The trained checkpoint is included. The root-level `requirements.txt` belongs to the earlier GPU demo.
 
 ```bash
+git clone --depth 1 https://github.com/DuneArrakis/Cross_Attack_Robustness.git
+cd Cross_Attack_Robustness
 docker build --platform linux/amd64 -t cross-attack-paper .
 mkdir -p work
 docker run --platform linux/amd64 --rm --user "$(id -u):$(id -g)" \
@@ -16,7 +18,17 @@ docker run --platform linux/amd64 --rm --user "$(id -u):$(id -g)" \
   python reproduce.py --replay-orders
 ```
 
-The command checks the archive hashes, verifies the two [empirical input graphs](real_data/README.md) against the original evaluation records, and computes robustness from the 16,912 original-network and optimized-design curves. It also verifies the 700 BA500 construction curves used in Fig. 8 against their measured scores. On the synthetic networks it also reconstructs the curves from saved graphs and removal orders. Omit `--replay-orders` for the faster curve-based check. Both commands regenerate the following outputs.
+With rootless Docker, omit `--user "$(id -u):$(id -g)"` from the examples. The default container user already maps to the account that owns `work/`.
+
+If downloads from PyPI stall, select a mirror with the `PIP_INDEX_URL` build argument. This example uses the Tencent Cloud mirror.
+
+```bash
+docker build --platform linux/amd64 \
+  --build-arg PIP_INDEX_URL=https://mirrors.cloud.tencent.com/pypi/simple \
+  -t cross-attack-paper .
+```
+
+The reproduction script writes the figures and tables to `work/figures/`. For the six synthetic settings, `--replay-orders` rebuilds all 16,800 curves from the archived graphs and removal orders. For the two empirical networks, the script checks the [original and rewired topologies](real_data/README.md) and recomputes robustness from the 112 measured curves. It also checks each of the 4,200 synthetic construction curves against its Table 2 score. Omit `--replay-orders` to work directly from the archived curves. Both modes produce the outputs below.
 
 | Manuscript | Output under `work/` | Source |
 | --- | --- | --- |
@@ -33,7 +45,7 @@ For every setting, `R_mean.csv` gives the underlying scores for Table 3. Each ro
 
 The script compares all Fig. 4 cells, design means and bootstrap endpoints with the published numerical records. It checks the Table 2 and Appendix A LaTeX rows and recomputes all 512 original/optimized robustness summaries and 1,470 synthetic-network paired comparisons in Appendix C from the scored curves. The input network is the resampling unit for the 10,000 bootstrap draws (seed 20261014). For a graph with `N` nodes, each archived curve gives `LCC(q)/N` in the column named `R`. The scalar robustness is the sum of that column over `q = 1, …, N` divided by `N`.
 
-Section 3.2 compares HDA and DomiRank on the five attacks shared by both designs after excluding their two optimization objectives. The script writes these means to `work/BA_N500/five_common_attacks.csv` (HDA 0.264841488, DomiRank 0.266510368). The [common-candidate data](reproduction/diagnostics/feedback/README.md) document a separate comparison of how seven objectives scored the same BA500 swaps.
+Section 3.2 compares HDA and DomiRank under the five other test attacks. Their means are in `work/BA_N500/five_common_attacks.csv`. The [common-candidate data](reproduction/diagnostics/feedback/README.md) show how the seven objectives scored the same BA500 swaps.
 
 ## Repeat the optimization
 
@@ -57,9 +69,11 @@ Each [synthetic configuration](reproduction/configs) records its graph-generatio
 
 ## Direct constructions in Fig. 8 and Table 2
 
-The [BA500 construction curves](reproduction/diagnostics/onion/BA500_construction_curves.npz) store integer largest-component sizes for every removal count from 0 to 500. The array axes are design, input network, test attack and removal count. The first three axes have label arrays in the same file. The keys `onion` and `backbone_rank_a3` identify Wu–Holme and Modified Onion. Fig. 8 plots the first half of each mean curve. All scalar scores use the complete sequence.
+Each file below contains 700 full curves, one for each combination of two designs, 50 input networks and seven test attacks. The `lcc_counts` array stores integer largest-component sizes from zero removals through the last node. Its axes are design, input network, test attack and removal count. The first three axes have labels in the same file. The keys `onion` and `backbone_rank_a3` identify Wu–Holme and Modified Onion. Fig. 8 plots the first half of the BA500 mean curves. Table 2 uses every removal step after the initial state.
 
-The [synthetic scores](reproduction/diagnostics/onion/tables/per_graph_scores.csv) and [empirical scores](reproduction/diagnostics/onion/empirical_construction_scores.csv) supply the two construction rows of Table 2. USAir97 has five Modified Onion realizations on its one 332-node degree sequence. The other empirical construction entries each use one realization.
+[BA100](reproduction/diagnostics/onion/BA100_construction_curves.npz) · [BA300](reproduction/diagnostics/onion/BA300_construction_curves.npz) · [BA500](reproduction/diagnostics/onion/BA500_construction_curves.npz) · [BA1000](reproduction/diagnostics/onion/BA1000_construction_curves.npz) · [ER500](reproduction/diagnostics/onion/ER500_construction_curves.npz) · [WS500](reproduction/diagnostics/onion/WS500_construction_curves.npz) · [SHA-256 checksums](reproduction/diagnostics/onion/SHA256SUMS)
+
+The [synthetic scores](reproduction/diagnostics/onion/tables/per_graph_scores.csv) give the two construction rows of Table 2 at the input-network level. The [empirical scores](reproduction/diagnostics/onion/empirical_construction_scores.csv) give the results for each realization. USAir97 has five Modified Onion realizations on its one 332-node degree sequence. The other empirical construction entries each use one realization.
 
 The [Wu–Holme pairing records](reproduction/diagnostics/onion/empirical_wu_holme_pairing.csv) give the seed for each empirical realization, the number of edge ends still unpaired after the initial pairing stage, and the size of the largest component in the completed graph before any node removals. The final reshuffling step pairs the remaining edge ends and preserves the input degree sequence.
 

@@ -11,4 +11,8 @@ Each file is a single undirected, unweighted topology. The header records the nu
 
 **USAir97.** The 332 vertices represent airports and the edges represent routes. The file preserves the vertex indices and edge order used for the published evaluations. [Network Data Repository](https://networkrepository.com/)
 
-Run `python reproduce.py` in the study container to check both files against the measurements and rebuild Table 2.
+The [USAir97 designs](rewired/USAir97) and [EUpower217 designs](rewired/EUpower217) contain the seven hypothetical rewired networks for each empirical input. Each file keeps the vertex indices of its input. The filenames use the optimization method labels from the paper. The study archives contain the 56 measured largest-component curves for each network.
+
+The [sequence checksums](../results/detailed_data/empirical_order_checksums.csv) give the step count and SHA-256 digest of the original order file for each empirical curve. The node-level sequences remain in the local research archive.
+
+Run `python reproduce.py` in the study container to check each topology against the hash in its evaluation records, verify that each vertex retains its original degree, and rebuild Table 2.

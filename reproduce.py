@@ -67,7 +67,7 @@ def check_graph(archive, row):
 
 
 def check_empirical_input(setting, records):
-    """Tie the public edge list to all seven original-network evaluations."""
+    """Match the input and each rewired design to the published evaluation records."""
     metadata = json.loads((SOURCES / 'settings.json').read_text())[setting]
     path = ROOT / metadata['input_file']
     graph = load_graph(path)
@@ -77,6 +77,13 @@ def check_empirical_input(setting, records):
             or set(originals.n_nodes) != {graph.vcount()} or graph.vcount() != metadata['nodes']
             or set(originals.n_edges) != {graph.ecount()} or graph.ecount() != metadata['edges']):
         raise ValueError('Empirical input disagrees with the archived observations: ' + str(path))
+    degrees = graph.degree()
+    for design, rows in records[records.design != 'Original'].groupby('design'):
+        filename = ('SRA' if design == 'Zheng' else design) + '.txt'
+        rewired = ROOT / 'real_data/rewired' / setting / filename
+        if (set(rows.graph_sha256) != {hashlib.sha256(rewired.read_bytes()).hexdigest()}
+                or load_graph(rewired).degree() != degrees):
+            raise ValueError('Empirical design differs from the recorded topology: ' + str(rewired))
 
 
 def check_robustness_statistics(setting, observations, dest):
@@ -411,10 +418,14 @@ def main():
         data, positions = paper.load_data(diagnostics/'exchange')
         figure, _ = paper.make_figure(data, positions)
         paper.save(figure, 'exchange')
-        with np.load(onion_data/'BA500_construction_curves.npz', allow_pickle=False) as bundle:
-            paper.onion(pd.read_csv(folders['BA_N500']/'mean_curves.csv'), synthetic, bundle)
-    print('Both empirical inputs, the BA500 five-attack means and the common-swap feedback verified.')
-    print('Verified all 700 BA500 construction curves used in Fig. 8 against their measured scores.')
+        for setting, label in zip(paper.SETTINGS[:6], paper.NETWORKS[:6]):
+            with np.load(onion_data/(label + '_construction_curves.npz'), allow_pickle=False) as bundle:
+                if setting == 'BA_N500':
+                    paper.onion(pd.read_csv(folders[setting]/'mean_curves.csv'), synthetic, bundle)
+                else:
+                    paper.construction_means(synthetic, bundle, setting)
+    print('Both empirical inputs and their 14 rewired designs match the archived records.')
+    print('Verified 4,200 synthetic construction curves against their per-input scores.')
     print('Fig. 4 matrix and intervals, Table 2, and both Appendix A tables verified.')
     print('Appendix C robustness summaries and 1,470 paired tests verified across settings.')
     print('Figures and LaTeX rows written to {}'.format(paper.ASSETS))

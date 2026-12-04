@@ -5,6 +5,11 @@
 results/*
 !results/R_mean.csv
 !results/appendix_c_statistics.zip
+!results/detailed_data/
+results/detailed_data/*
+!results/detailed_data/BA500_candidates.zip
+!results/detailed_data/BA500_proposal_logs.zip
+!results/detailed_data/verify_candidates.py
 !real_data/
 !reproduction/
 !reproduce.py

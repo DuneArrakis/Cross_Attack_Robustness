@@ -233,26 +233,37 @@ def structural_variation(table):
     save(fig, 'topology_uncertainty')
 
 
-def onion(formal_curves, synthetic, bundle):
-    """Average measured component sizes over the same 50 BA500 degree sequences."""
+def construction_means(synthetic, bundle, setting):
+    """Check each full curve against its Table 2 score before averaging over inputs."""
+    n = int(setting.split('_N')[1])
     designs = bundle['designs'].tolist()
     instances = bundle['instances'].tolist()
     counts = bundle['lcc_counts']
     # The array follows the archive's labeled attack axis.
     archive_methods = bundle['attacks'].tolist()
     if (designs != list(CONSTRUCTIONS) or sorted(archive_methods) != sorted(METHODS)
-            or len(set(instances)) != 50 or counts.shape != (2, 50, 7, 501)):
-        raise ValueError('Incomplete BA500 construction curves')
-    scores = synthetic[synthetic.family == 'BA_N500']
-    rows = []
+            or len(set(instances)) != 50 or counts.shape != (2, 50, 7, n + 1)):
+        raise ValueError('Incomplete construction curves in ' + setting)
+    if (not np.issubdtype(counts.dtype, np.integer) or np.any(counts < 0)
+            or np.any(counts > n - np.arange(n + 1)) or np.any(counts[..., 1:] > counts[..., :-1])):
+        raise ValueError('Invalid largest-component counts in ' + setting)
+    scores = synthetic[synthetic.family == setting]
     for di, design in enumerate(designs):
         measured = scores[scores.design == design].set_index('instance_id', verify_integrity=True)
         if set(measured.index) != set(instances):
-            raise ValueError('Unpaired BA500 construction curves')
+            raise ValueError('Unpaired construction curves in ' + setting)
         # R uses every removal step after q=0, including the unseen half of the curve.
-        np.testing.assert_allclose(counts[di, :, :, 1:].mean(axis=2) / 500,
+        np.testing.assert_allclose(counts[di, :, :, 1:].mean(axis=2) / n,
                                    measured.loc[instances, archive_methods].values, rtol=0, atol=1e-12)
-        means = counts[di].mean(axis=0) / 500
+    return counts.mean(axis=1) / n
+
+
+def onion(formal_curves, synthetic, bundle):
+    """Average measured component sizes over the same 50 BA500 degree sequences."""
+    designs = bundle['designs'].tolist()
+    archive_methods = bundle['attacks'].tolist()
+    rows = []
+    for design, means in zip(designs, construction_means(synthetic, bundle, 'BA_N500')):
         for method, curve in zip(archive_methods, means):
             rows.extend(dict(attack=method, design=design, x=q/500., lcc_fraction=curve[q])
                         for q in range(0, 501, 5))

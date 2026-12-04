@@ -17,5 +17,6 @@ COPY run /work/run
 COPY real_data /work/real_data
 COPY reproduction /work/reproduction
 COPY results/R_mean.csv results/appendix_c_statistics.zip /work/results/
+COPY results/detailed_data/BA500_candidates.zip results/detailed_data/BA500_proposal_logs.zip results/detailed_data/verify_candidates.py /work/results/detailed_data/
 COPY reproduce.py /work/reproduce.py
 CMD ["python", "reproduce.py"]

@@ -3,3 +3,4 @@ reproduction/reference/*.tex text eol=lf
 *.npz binary
 *.ckpt.* binary
 real_data/*.txt text eol=lf
+real_data/rewired/**/*.txt text eol=lf

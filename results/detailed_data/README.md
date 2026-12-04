@@ -1,6 +1,6 @@
 # Experimental records for the cross-attack study
 
-Use the CSVs below to trace a reported result back to its inputs. The six synthetic settings each have 50 independent networks. USAir97 and EUpower217 each have one observed network. All seven test attacks have equal weight in the design mean. The CSVs in this directory use the manuscript label SRA; original archives use `Zheng`.
+Use the CSVs below to trace a reported result back to its inputs. The six synthetic settings each have 50 independent networks. USAir97 and EUpower217 each have one observed network. All seven test attacks have equal weight in the design mean. SRA appears as `Zheng` in the original archives.
 
 | Question | Files | How to read them |
 | --- | --- | --- |
@@ -23,10 +23,34 @@ Each `graph_i/method.npz` holds one trajectory. Matrices have an iteration axis 
 | `current_`, `best_` | Current state and best-so-far state at iteration boundaries. Entry 0 is the initial state. |
 | `valid_swap`, `accepted` | Boolean flags for a changed graph and an accepted proposal. |
 
-From the repository root, run the following check with Python 3 and NumPy. It reads the archive directly and verifies all three directions of layer change against the per-input counts and the five reported trajectory checkpoints.
+To recompute the per-input counts and check the five reported trajectory checkpoints, run this command after building the paper image.
+
+```sh
+docker run --platform linux/amd64 --rm cross-attack-paper \
+  python results/detailed_data/verify_candidates.py
+```
+
+With Python 3 and NumPy installed locally, the same check takes one command.
 
 ```sh
 python results/detailed_data/verify_candidates.py
 ```
+
+## Rebuild the Fig. 6 candidate records
+
+The [proposal logs](BA500_proposal_logs.zip) preserve two fields from each original BA500 search. `R` is the logged floating-point score and `proposal_changed` records whether a swap changed the graph. Rows follow annealing iterations and columns follow the ten proposals in each batch. The [replay script](../../run/analysis/replay_candidates.py) uses the archived input, optimization seed and scores to reconstruct each swap and acceptance decision. It checks the final graph and compares all twelve reconstructed arrays with the [published candidate records](BA500_candidates.zip).
+
+From the repository root, rebuild one trajectory as follows. With rootless Docker, omit the `--user` option and its argument.
+
+```sh
+mkdir -p work
+docker run --platform linux/amd64 --rm --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp -v "$PWD/work:/work/work" cross-attack-paper \
+  python -m run.analysis.replay_candidates --one graph_0 HDA
+```
+
+The reconstructed arrays are written to `work/rebuilt_candidates/graph_0/HDA.npz`. Replace `--one graph_0 HDA` with `--all --workers 4` to replay all 350 searches using four processes.
+
+If you repeated a BA500 optimization, you can read its native timing log directly. For a single search, add `--timings PATH/TO/timings.csv` to the Python command. When running in Docker, use the path to the file inside the mounted directory.
 
 The [SHA-256 manifest](SHA256SUMS) covers the data files. From this directory, run `sha256sum -c SHA256SUMS` to verify a downloaded copy.
