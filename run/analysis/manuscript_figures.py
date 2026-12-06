@@ -53,7 +53,7 @@ def legend_entries(ax, columns):
     return [handles[i] for i in order], [labels[i] for i in order]
 
 
-def curves(table, designs=DESIGNS, name='curves'):
+def curves(table, designs=DESIGNS, name='curves', tick_size=8.1, legend_size=7.0):
     """Plot the first half of the removal sequence in the submitted curve style."""
     fig = plt.figure(figsize=(8.0, 4.08))
     grid = fig.add_gridspec(2, 12, left=.08, right=.99, bottom=.13, top=.92,
@@ -75,15 +75,16 @@ def curves(table, designs=DESIGNS, name='curves'):
         ax.set(xlim=(0, .5), ylim=(0, 1.13), xticks=np.arange(6) / 10.,
                yticks=np.arange(6) / 5.)
         ax.tick_params(top=True, right=True, direction='in', labelleft=(col == 0),
-                       labelsize=8.1, length=2.6, pad=2)
+                       labelsize=tick_size, length=2.6, pad=2)
         ax.grid(color='#dedede', lw=.45, ls=':', alpha=.85)
         ax.set_axisbelow(True)
         ax.set_title('Test: ' + display_name(attack), fontsize=9.5, pad=3)
         ax.set_title('(' + chr(97+i) + ')', loc='left', fontsize=8.6, weight='bold', pad=3)
         if i == 0:
             columns = 2 if name == 'curves' else 1
-            legend = ax.legend(*legend_entries(ax, columns), loc='upper right', ncol=columns,
-                               fontsize=7.0 if name == 'curves' else 8, labelspacing=.08,
+            location = 'lower left' if name == 'onion' else 'upper right'
+            legend = ax.legend(*legend_entries(ax, columns), loc=location, ncol=columns,
+                               fontsize=legend_size, labelspacing=.08,
                                borderaxespad=.14, borderpad=.22, handlelength=1.15,
                                handletextpad=.3, columnspacing=.55, frameon=True,
                                fancybox=False, facecolor='white', edgecolor='#778087',
@@ -269,7 +270,7 @@ def onion(formal_curves, synthetic, bundle):
                         for q in range(0, 501, 5))
     optimized = formal_curves[formal_curves.design.isin(['HDA', 'DomiRank'])]
     curves(pd.concat([optimized, pd.DataFrame(rows)], ignore_index=True, sort=False),
-           ['HDA', 'DomiRank'] + designs, name='onion')
+           ['HDA', 'DomiRank'] + designs, name='onion', tick_size=9.4, legend_size=9.4)
 
 
 def write_rows(filename, rows):

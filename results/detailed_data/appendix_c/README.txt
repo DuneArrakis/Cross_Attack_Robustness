@@ -1,4 +1,4 @@
-Statistical supplement to Appendix C
+Statistical data for Appendix C
 Do More Effective Attacks Produce More Robust Networks?
 
 Each CSV has a header. Network settings are identified by their model and node
@@ -27,7 +27,7 @@ on the original networks, separately in each setting. Intervals are pointwise.
 of the seven optimized designs within each network, with network-level
 uncertainty and rank. This averages down columns, whereas design robustness
 averages across tests.
-04_degree_structure.csv: Figs. 5 and 9. Mean, sample SD, SEM and number of
+04_degree_structure.csv: Figs. 5 and B.1. Mean, sample SD, SEM and number of
 networks containing each degree. knn is mean neighbor degree, ck is mean
 clustering, and onion is degree-layer connectivity. The figure shading is
 one SD. The table retains every observed degree and network setting.

@@ -13,4 +13,4 @@ The common-candidate comparison uses 20 original BA500 networks. Within each net
 
 For each input and objective, calculate the improvement rate for swaps that increase layer connectivity and for swaps that decrease it. Subtract the second rate from the first, then average the differences over the 20 inputs. Swaps that leave layer connectivity unchanged are excluded from this calculation. The reproduction script checks the counts and writes the mean difference for each objective, in percentage points, to `work/BA_N500/common_swap_feedback.csv`.
 
-The file `common_candidate_bootstrap.npz` contains the 10,000 resamples and the ordered IDs of the 20 original networks used for electronic Tables 08–09 in Appendix C.
+The file `common_candidate_bootstrap.npz` contains the 10,000 resamples and the ordered IDs of the 20 original networks used for [Appendix C data tables 08 and 09](../../../results/detailed_data/appendix_c).

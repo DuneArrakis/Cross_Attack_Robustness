@@ -2,7 +2,7 @@
 
 The study evaluates each original network and seven rewired designs under seven node-removal protocols. The [BA500 robustness matrix](results/R_mean.csv) gives the 56 means plotted in Fig. 4(a). Each cell averages 50 independent input networks.
 
-For individual network scores, attack-rank changes, optimization times, BA500 candidate swaps and the electronic statistical tables, see the [detailed experimental data](results/detailed_data/README.md).
+For individual network scores, attack-rank changes, optimization times, BA500 candidate swaps and the Appendix C statistical tables, see the [detailed experimental data](results/detailed_data/README.md).
 
 ## Reproduce the paper
 
@@ -34,14 +34,14 @@ The reproduction script writes the figures and tables to `work/figures/`. For th
 | --- | --- | --- |
 | Fig. 3 | `figures/curves.pdf` | BA500 curves averaged on a common removal grid, displayed through 50% removal |
 | Fig. 4 | `figures/matrix.pdf`, `BA_N500/R_mean.csv`, `BA_N500/defense_ranking.csv` | Raw curves, one design mean per input, paired input resampling |
-| Fig. 5 and Appendix B | `figures/topology.pdf`, `figures/topology_uncertainty.pdf` | Rewired and original BA500 edge lists |
+| Figs. 5 and B.1 | `figures/topology.pdf`, `figures/topology_uncertainty.pdf` | Rewired and original BA500 edge lists |
 | Figs. 6–7 | `figures/feedback.pdf`, `figures/exchange.pdf` | Measured trajectories, candidate statistics and the selected BA30 exchange |
 | Fig. 8 | `figures/onion.pdf` | Curves for HDA, DomiRank, Wu–Holme and Modified Onion on 50 matched BA500 degree sequences |
 | Table 2 | `figures/design_rows.tex` | Seven-attack means for the original graph, seven optimization targets and two direct constructions. Synthetic cells give the across-network mean and sample SD |
-| Appendix A | `figures/original_rows.tex`, `figures/timing_rows.tex` | Original-network scores and test-attack ranks before and after rewiring (Table 3), plus CPU time for initial and candidate evaluations (Table 4) |
-| Appendix C, Tables 5–9 | Five LaTeX tables in `figures/`, plus `cross_attack_summary.csv` and `paired_comparisons.csv` in each setting directory | [Statistical supplement with 13 CSV tables and a field guide](results/appendix_c_statistics.zip) |
+| Appendix A | `figures/original_rows.tex`, `figures/timing_rows.tex` | Original-network scores and test-attack ranks before and after rewiring (Table A.1), plus CPU time for initial and candidate evaluations (Table A.2) |
+| Appendix C, Tables C.1–C.5 | Five LaTeX tables in `figures/`, plus `cross_attack_summary.csv` and `paired_comparisons.csv` in each setting directory | [Browse the 13 statistical tables and field guide](results/detailed_data/appendix_c) or [download them together](results/appendix_c_statistics.zip) |
 
-For every setting, `R_mean.csv` gives the underlying scores for Table 3. Each row fixes the design. Sorting the test attacks by increasing robustness across that row, before rounding, gives their effectiveness ranks.
+For every setting, `R_mean.csv` gives the underlying scores for Table A.1. Each row fixes the design. Sorting the test attacks by increasing robustness across that row, before rounding, gives their effectiveness ranks.
 
 The script compares all Fig. 4 cells, design means and bootstrap endpoints with the published numerical records. It checks the Table 2 and Appendix A LaTeX rows and recomputes all 512 original/optimized robustness summaries and 1,470 synthetic-network paired comparisons in Appendix C from the scored curves. The input network is the resampling unit for the 10,000 bootstrap draws (seed 20261014). For a graph with `N` nodes, each archived curve gives `LCC(q)/N` in the column named `R`. The scalar robustness is the sum of that column over `q = 1, …, N` divided by `N`.
 

@@ -1,4 +1,4 @@
-"""Typeset Appendix C from the accompanying statistical supplement."""
+"""Typeset the Appendix C tables from the public statistical data archive."""
 import csv
 import io
 from zipfile import ZipFile
