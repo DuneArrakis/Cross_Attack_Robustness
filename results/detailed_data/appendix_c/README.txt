@@ -59,6 +59,8 @@ random-ring control). The published adjusted p-values retain that family.
 12_wu_holme_paired_tests.csv: Comparisons of Wu-Holme with the original and
 seven optimized designs. These use the bootstrap and signed-rank analysis in
 02, with 36 design pairs per original nine-design family.
-13_empirical_constructions.csv: Attack scores by construction realization on
-each empirical degree sequence. The five Modified Onion realizations on
-USAir97 share one input. They are averaged within that network in Table 2.
+13_empirical_constructions.csv: Seven attack scores for each Wu-Holme and
+Modified Onion realization on the observed USAir97 and EUpower217 degree
+sequences. Both constructions use seeds 0 through 49 (seed_000 to seed_049)
+on each sequence. Table 2 averages the seven scores within each realization,
+then reports the mean and sample SD of those 50 values for each group.

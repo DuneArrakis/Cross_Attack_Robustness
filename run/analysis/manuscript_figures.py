@@ -318,6 +318,7 @@ def tables(formal, synthetic, empirical):
         scores = scores[DESIGNS]
         if scores.isnull().any().any() or len(scores) != (50 if key in SETTINGS[:6] else 1):
             raise ValueError('Incomplete paired design scores in '+key)
+        summary[key] = scores.agg(['mean','std'])
         for design in CONSTRUCTIONS:
             if key in SETTINGS[:6]:
                 block = synthetic[(synthetic.family == key) & (synthetic.design == design)]
@@ -326,15 +327,17 @@ def tables(formal, synthetic, empirical):
                     raise ValueError('Unpaired construction scores in ' + key)
                 np.testing.assert_allclose(block[METHODS].values.mean(axis=1), block.R7,
                                            atol=1e-12, rtol=0)
-                scores[design] = block.R7
+                per_input = block.R7
             else:
                 block = empirical[(empirical.setting == key) & (empirical.design == design)]
-                expected = 5 if key == 'USAir97' and design == 'backbone_rank_a3' else 1
-                if (len(block) != expected or block.realization.nunique() != expected
+                expected = {'seed_%03d' % seed for seed in range(50)}
+                if (len(block) != len(expected) or set(block.realization) != expected
                         or not np.isfinite(block[METHODS].values).all()):
                     raise ValueError('Incomplete empirical constructions in ' + key)
-                scores[design] = block[METHODS].values.mean(axis=1).mean()
-        summary[key] = scores.agg(['mean','std'])
+                # Each draw shares one observed degree sequence. Average the attacks
+                # within a draw before measuring variation across the 50 draws.
+                per_input = block[METHODS].mean(axis=1)
+            summary[key][design] = [per_input.mean(), per_input.std(ddof=1)]
         matrix = pd.read_csv(folder / 'R_mean.csv', index_col='design')
         # The public matrices use the display name SRA for the archived Zheng protocol.
         matrix = matrix.rename(index={'SRA': 'Zheng'}, columns={'SRA': 'Zheng'}).loc[DESIGNS, METHODS]
@@ -359,8 +362,8 @@ def tables(formal, synthetic, empirical):
                 val = r'\textbf{' + val + '}'
             line.append(val)
         rows.append(line)
-        rows.append([''] + ['(%.3f)' % summary[key].loc['std', design]
-                            for key in SETTINGS[:6]] + ['', ''])
+        deviations = [summary[key].loc['std', design] for key in SETTINGS]
+        rows.append([''] + ['(%.3f)' % sd if pd.notna(sd) else '' for sd in deviations])
     write_rows('design_rows.tex', rows)
     write_rows('timing_rows.tex', [[name] + ['%.2f' % timing[key][m] for m in METHODS]
                                    for key, name in zip(SETTINGS, NETWORKS)])
