@@ -32,6 +32,7 @@ The script rebuilds the figures and tables from the archived curves and writes t
 
 | Manuscript | Output under `work/` | Source |
 | --- | --- | --- |
+| Table 1 | CPU time per attack evaluation (ms) | [Recorded times on one original Barabási–Albert network](reproduction/diagnostics/timing/graph_0_timings.csv), 500 nodes, three attachments per new node |
 | Fig. 3 | `figures/curves.pdf` | BA500 curves averaged on a common removal grid, displayed through 50% removal |
 | Fig. 4 | `figures/matrix.pdf`, `BA_N500/R_mean.csv`, `BA_N500/defense_ranking.csv` | Raw curves, one design mean per input, paired input resampling |
 | Figs. 5 and B.1 | `figures/topology.pdf`, `figures/topology_uncertainty.pdf` | Rewired and original BA500 edge lists |
@@ -40,6 +41,14 @@ The script rebuilds the figures and tables from the archived curves and writes t
 | Table 2 | `figures/design_rows.tex` | Seven-attack means for the original graph, seven optimization targets and two direct constructions. Synthetic cells give the mean and sample SD across networks. The two direct constructions on each empirical degree sequence give the mean and sample SD across 50 realizations |
 | Appendix A | `figures/original_rows.tex`, `figures/timing_rows.tex` | Original-network scores and test-attack ranks before and after rewiring (Table A.1), plus CPU time for initial and candidate evaluations (Table A.2) |
 | Appendix C, Tables C.1–C.5 | Five LaTeX tables in `figures/`, plus `cross_attack_summary.csv` and `paired_comparisons.csv` in each setting directory | [Browse the 13 statistical tables and field guide](results/detailed_data/appendix_c) or [download them together](results/appendix_c_statistics.zip) |
+
+To print the Table 1 medians from the recorded process CPU times, run `python -m run.analysis.benchmark_attacks` in the repository root. To repeat the timings on the archived input, run the command below with the paper image. Each method has one warm-up and seven timed evaluations on BA500 `graph_0`. Each evaluation computes the full dismantling curve, including parameter selection for DomiRank. The repeat writes the individual observations to `work/table1/graph_0_timings.csv` and prints the medians for your machine.
+
+```bash
+docker run --platform linux/amd64 --rm --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp -v "$PWD/work:/work/work" cross-attack-paper \
+  python -m run.analysis.benchmark_attacks --rerun
+```
 
 For every setting, `R_mean.csv` gives the underlying scores for Table A.1. Each row fixes the design. Sorting the test attacks by increasing robustness across that row, before rounding, gives their effectiveness ranks.
 
