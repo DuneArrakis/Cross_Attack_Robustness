@@ -52,5 +52,3 @@ docker run --platform linux/amd64 --rm --user "$(id -u):$(id -g)" \
 The reconstructed arrays are written to `work/rebuilt_candidates/graph_0/HDA.npz`. Replace `--one graph_0 HDA` with `--all --workers 4` to replay all 350 searches using four processes.
 
 If you repeated a BA500 optimization, you can read its native timing log directly. For a single search, add `--timings PATH/TO/timings.csv` to the Python command. When running in Docker, use the path to the file inside the mounted directory.
-
-The [SHA-256 manifest](SHA256SUMS) covers the data files. From this directory, run `sha256sum -c SHA256SUMS` to verify a downloaded copy.

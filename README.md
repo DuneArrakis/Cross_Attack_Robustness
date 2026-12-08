@@ -15,7 +15,7 @@ docker build --platform linux/amd64 -t cross-attack-paper .
 mkdir -p work
 docker run --platform linux/amd64 --rm --user "$(id -u):$(id -g)" \
   -e HOME=/tmp -v "$PWD/work:/work/work" cross-attack-paper \
-  python reproduce.py --replay-orders
+  python reproduce.py
 ```
 
 With rootless Docker, omit `--user "$(id -u):$(id -g)"` from the examples. The default container user already maps to the account that owns `work/`.
@@ -28,7 +28,7 @@ docker build --platform linux/amd64 \
   -t cross-attack-paper .
 ```
 
-The reproduction script writes the figures and tables to `work/figures/`. For the six synthetic settings, `--replay-orders` rebuilds all 16,800 curves from the archived graphs and removal orders. For the two empirical networks, the script checks the [original and rewired topologies](real_data/README.md) and recomputes robustness from the 112 measured curves. It also checks each of the 4,200 synthetic construction curves against its Table 2 score. Omit `--replay-orders` to work directly from the archived curves. Both modes produce the outputs below.
+The script rebuilds the figures and tables from the archived curves and writes them to `work/figures/`. To replay all 16,800 synthetic dismantling curves from the original and rewired graphs and their node-removal orders, add `--replay-orders`.
 
 | Manuscript | Output under `work/` | Source |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Section 3.2 compares HDA and DomiRank under the five other test attacks. Their m
 
 ## Repeat the optimization
 
-For a short end-to-end check, the command below repeats the complete HDA annealing schedule on BA100 input `graph_0` and runs all seven evaluations on both the original and rewired graph. It compares the resulting graph checksum and 14 robustness scores with the archive.
+This example repeats the HDA optimization on BA100 input `graph_0` and tests the original and rewired graphs under all seven attacks. It compares the final topology and all 14 robustness scores with the published run.
 
 ```bash
 docker run --platform linux/amd64 --rm --user "$(id -u):$(id -g)" \
@@ -71,13 +71,13 @@ Each [synthetic configuration](reproduction/configs) records its graph-generatio
 
 Each file below contains 700 full curves, one for each combination of two designs, 50 input networks and seven test attacks. The `lcc_counts` array stores integer largest-component sizes from zero removals through the last node. Its axes are design, input network, test attack and removal count. The first three axes have labels in the same file. The keys `onion` and `backbone_rank_a3` identify Wu–Holme and Modified Onion. Fig. 8 plots the first half of the BA500 mean curves. Table 2 uses every removal step after the initial state.
 
-[BA100](reproduction/diagnostics/onion/BA100_construction_curves.npz) · [BA300](reproduction/diagnostics/onion/BA300_construction_curves.npz) · [BA500](reproduction/diagnostics/onion/BA500_construction_curves.npz) · [BA1000](reproduction/diagnostics/onion/BA1000_construction_curves.npz) · [ER500](reproduction/diagnostics/onion/ER500_construction_curves.npz) · [WS500](reproduction/diagnostics/onion/WS500_construction_curves.npz) · [SHA-256 checksums](reproduction/diagnostics/onion/SHA256SUMS)
+[BA100](reproduction/diagnostics/onion/BA100_construction_curves.npz) · [BA300](reproduction/diagnostics/onion/BA300_construction_curves.npz) · [BA500](reproduction/diagnostics/onion/BA500_construction_curves.npz) · [BA1000](reproduction/diagnostics/onion/BA1000_construction_curves.npz) · [ER500](reproduction/diagnostics/onion/ER500_construction_curves.npz) · [WS500](reproduction/diagnostics/onion/WS500_construction_curves.npz)
 
 The [synthetic scores](reproduction/diagnostics/onion/tables/per_graph_scores.csv) give the two construction rows of Table 2 at the input-network level. The [empirical scores](reproduction/diagnostics/onion/empirical_construction_scores.csv) give the results for each realization. For each observed degree sequence (USAir97 and EUpower217), Wu–Holme and Modified Onion each have 50 independent realizations, labeled `seed_000` through `seed_049`. Table 2 averages the seven attack scores within each realization, then reports the mean and sample standard deviation of those 50 averages.
 
 The [200 empirical construction records](reproduction/diagnostics/onion/empirical_onion_50_runs.csv) also give the numeric seed, initial largest-component size, number of unpaired edge ends after initial pairing, and seven-attack mean (`R7`) for both methods. The [Wu–Holme pairing records](reproduction/diagnostics/onion/empirical_wu_holme_pairing.csv) give the seed for each empirical realization, the number of edge ends still unpaired after the initial pairing stage, and the size of the largest component in the completed graph before any node removals. The final reshuffling step pairs the remaining edge ends and preserves the input degree sequence.
 
-The [construction seeds and graph checksums](reproduction/diagnostics/onion/ring_seeds.csv) cover Modified Onion and an archived random-order control on all 300 synthetic inputs. For each input the degree-ordered and random rings use the same starting degree sequence and seed. The [constructor](run/optimization/onion_ring.py) reserves the ring and leaf edges before pairing the remaining stubs with the degree-layer preference used in the paper.
+The [construction seeds](reproduction/diagnostics/onion/ring_seeds.csv) cover Modified Onion and an archived random-order control on all 300 synthetic inputs. For each input the degree-ordered and random rings use the same starting degree sequence and seed. The [constructor](run/optimization/onion_ring.py) reserves the ring and leaf edges before pairing the remaining stubs with the degree-layer preference used in the paper.
 
 The following command builds both variants for one input, checks their graph files against the original measurements, and writes the edge lists under `work/rings/`. Choose any setting and instance listed in the seed table.
 
@@ -89,7 +89,7 @@ docker run --platform linux/amd64 --rm --user "$(id -u):$(id -g)" \
 
 ## Data and method names
 
-- The six [synthetic archives](reproduction/archives) contain 300 original graphs, 2,100 optimized graphs, all 16,800 removal orders and curves, the evaluation records and search summaries. Each ZIP is self-contained for its setting and listed in the [SHA-256 manifest](reproduction/sha256.json).
+- The six [synthetic archives](reproduction/archives) contain 300 original graphs, 2,100 optimized graphs, all 16,800 removal orders and curves, the evaluation records and search summaries. Each ZIP covers one setting.
 - USAir97 and EUpower217 each contribute one empirical observation. Their ZIPs supply all 56 measured curves, evaluation records, search summaries and timing totals per setting. The [input files and provenance](real_data/README.md) identify the 217-node, 320-edge EUpower graph used in Table 2.
 - The [diagnostic data](reproduction/diagnostics) include BA500 per-network feedback, bootstrap draws, BA30 before/after evidence, and per-network construction scores. The figures retain the paper’s labels. `Zheng` in the raw records and configuration denotes SRA.
 - The historical root scripts (`generate.py`, `curve_repeat.py` and related scripts) and their [four-method example](results/legacy_demo) belong to the earlier demonstration. The paper workflow uses `reproduce.py` and `python -m run`. [Implementation credits](reproduction/attribution.md).

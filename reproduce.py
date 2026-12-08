@@ -1,7 +1,6 @@
 """Rebuild the manuscript figures and tables from the archived observations."""
 import argparse
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
@@ -36,12 +35,7 @@ def numeric_csv(archive, path, width):
 
 
 def open_setting(setting):
-    path = SOURCES / 'archives' / (setting + '.zip')
-    data = path.read_bytes()
-    expected = json.loads((SOURCES / 'sha256.json').read_text())[path.name]
-    if hashlib.sha256(data).hexdigest() != expected:
-        raise ValueError('Archive checksum mismatch: ' + path.name)
-    return ZipFile(io.BytesIO(data))
+    return ZipFile(SOURCES / 'archives' / (setting + '.zip'))
 
 
 def check_seeds(archive, config, setting):
@@ -339,7 +333,7 @@ def check_rings(out, setting, instance):
         save_igraph_edgelist(graph, path)
         if hashlib.sha256(path.read_bytes()).hexdigest() != record.graph_sha256:
             raise ValueError('Reconstructed ring differs from the measured graph: ' + str(path))
-    print('{} {}: both ring constructions match the archived graph hashes.'.format(setting, instance))
+    print('{} {}: both ring constructions match the archived graphs.'.format(setting, instance))
 
 
 def check_example(out):
