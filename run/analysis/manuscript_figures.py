@@ -169,7 +169,7 @@ def topology(table):
 def feedback(folder):
     paths = pd.read_csv(folder / 'trajectory_summary.csv')
     rates = pd.read_csv(folder / 'feedback_summary.csv').set_index(['attack', 'stratum'])
-    fig, (left, right) = plt.subplots(1, 2, figsize=(7.65, 5.0))
+    fig, (left, right) = plt.subplots(1, 2, figsize=(7.65, 3.18))
     for method in METHODS:
         data = paths.loc[paths.attack == method].sort_values('actual_fraction')
         color, marker, _ = TOPOLOGY_STYLES[method]
@@ -198,7 +198,7 @@ def feedback(folder):
                 handlelength=1.4, columnspacing=.7, handletextpad=.4)
     right.legend(loc='upper left', frameon=False, fontsize=9, ncol=2,
                  handlelength=1.0, columnspacing=1.0)
-    fig.subplots_adjust(left=.075, right=.995, bottom=.15, top=.94, wspace=.30)
+    fig.subplots_adjust(left=.075, right=.995, bottom=.24, top=.91, wspace=.30)
     save(fig, 'feedback')
 
 
